@@ -1,0 +1,63 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                String             @id @default(uuid())
+  email             String             @unique
+  createdAt         DateTime           @default(now())
+  salarySubmissions SalarySubmission[]
+}
+
+model Company {
+  id           String             @id @default(uuid())
+  name         String             @unique 
+  displayName  String             
+  createdAt    DateTime           @default(now())
+  levels       Level[]
+  submissions  SalarySubmission[]
+}
+
+model Level {
+  id               String             @id @default(uuid())
+  companyId        String
+  company          Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name             String             
+  standardizedTier String             
+  createdAt        DateTime           @default(now())
+  submissions      SalarySubmission[]
+
+  @@unique([companyId, name])       
+}
+
+model SalarySubmission {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id])
+  levelId     String
+  level       Level    @relation(fields: [levelId], references: [id])
+  
+  title       String   
+  location    String   
+  yoeTotal    Float    
+  yoeCompany  Float    
+  
+  baseSalary  Float
+  stockSalary Float    @default(0) 
+  bonusSalary Float    @default(0) 
+  totalComp   Float    
+  
+  dedupHash   String   @unique 
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([totalComp]) 
+  @@index([location])  
+}
